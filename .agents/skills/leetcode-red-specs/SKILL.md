@@ -8,7 +8,8 @@ description: Given a LeetCode problem number (or URL/title), create the solution
 The deliverable is two files and a verified red test run:
 
 - `leetcode/src/main/java/leetcode/p{range}/{Class}.java` — a stub whose every
-  method throws `UnsupportedOperationException("Not implemented yet")`
+  method throws `UnsupportedOperationException("Not implemented yet")`. `{Class}`
+  comes from the problem title, for design problems too (see *Variations*)
 - `leetcode/src/test/java/leetcode/p{range}/{Class}Test.java` — a comprehensive
   spec suite that currently fails, and fails **only** with that exception
 
@@ -183,9 +184,37 @@ that is a real bug found, and worth raising before anything else.
 working `lengthOfLIS`, an alternative approach the user intends to write). Assert
 both in every test, as `LongestIncreasingSubsequenceTest` does.
 
-**A design problem** (constructor plus methods, `LRUCache` and friends). The
-script keeps the judge's class name and stubs every member. Specs become
-operation sequences rather than single calls — see the reference file.
+**A design problem** (constructor plus methods, `Cashier` and friends). The file
+is still named after the problem title, like every other solution, and the class
+the judge instantiates goes inside it as a `public static class` under the
+judge's own name:
+
+```java
+/** <a href="https://leetcode.com/problems/apply-discount-every-n-orders/">1357. ...</a> */
+public class ApplyDiscountEveryNOrders {
+  public static class Cashier {
+    public Cashier(int n, int discount, int[] products, int[] prices) {
+      throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    public double getBill(int[] product, int[] amount) {
+      throw new UnsupportedOperationException("Not implemented yet");
+    }
+  }
+}
+```
+
+The script prints the stub in this shape, with every member stubbed, along with
+the import line for the test. The test is `ApplyDiscountEveryNOrdersTest` and
+imports the nested class, so its bodies read `new Cashier(...)` as they would on
+the judge. Specs become operation sequences rather than single calls — see the
+reference file.
+
+One exception: when the title-derived name and the judge's name are the same
+(`LRU Cache` and `LRUCache`, `Min Stack` and `MinStack`), Java does not allow
+the nesting, so the class stays top-level. The script detects this and says so.
+Older design solutions that sit top-level under the judge's name (`NumArray`,
+`SnapshotArray`) predate this layout; leave them where they are.
 
 **A premium or interactive problem.** No Java snippet comes back from the API;
 read the signature off the page in Chrome along with the statement.

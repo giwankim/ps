@@ -132,7 +132,8 @@ def stub_body(snippet: str) -> tuple[str, list[str]]:
 
     Returns (class name, member lines). Design problems (LRUCache and friends)
     declare a constructor plus several methods under their own class name; those
-    come through here too, since every member is stubbed the same way.
+    come through here too, since every member is stubbed the same way, and
+    main() nests them inside the title-derived class.
     """
     body = re.search(r"^class (\w+)[^\n]*\{\n(.*?)\n\}$", snippet, re.S | re.M)
     if not body:
@@ -144,6 +145,15 @@ def stub_body(snippet: str) -> tuple[str, list[str]]:
         lines.append('    throw new UnsupportedOperationException("Not implemented yet");')
         lines.append("  }")
     return body.group(1), lines
+
+
+def nested(snippet_class: str, lines: list[str]) -> list[str]:
+    """Wrap a design problem's members in a static nested class named as the judge names it.
+
+    The test imports the nested class, so its body reads `new Cashier(...)`
+    exactly as on the judge.
+    """
+    return [f"  public static class {snippet_class} {{", *(f"  {line}" for line in lines), "  }"]
 
 
 JAVA_UTIL = ["List", "Map", "Set", "Deque", "Queue", "TreeMap", "TreeSet"]
@@ -230,15 +240,23 @@ def main() -> int:
     if not lines:
         print("Could not parse the snippet -- write the stub from it by hand.")
         return 0
-    if snippet_class != "Solution":
-        # A design problem: LeetCode names the class itself and instantiates it,
-        # so the class name is fixed by the judge rather than derived from the title.
-        print(f"Design problem -- the judge instantiates {snippet_class}, so keep that name.")
-        class_name = snippet_class
-        main_path = root / f"leetcode/src/main/java/leetcode/{package}/{class_name}.java"
-        test_path = root / f"leetcode/src/test/java/leetcode/{package}/{class_name}Test.java"
-        print(f"main        {main_path.relative_to(root)}" + ("  (EXISTS)" if main_path.exists() else ""))
-        print(f"test        {test_path.relative_to(root)}" + ("  (EXISTS)" if test_path.exists() else ""))
+    design = snippet_class not in ("Solution", class_name)
+    if snippet_class == class_name:
+        # Java forbids a nested class named like its enclosing class, so when the
+        # title and the judge agree (LRU Cache -> LRUCache) the class stays top-level.
+        print(f"Design problem -- the judge's class {snippet_class} matches the title, so it")
+        print("stays a top-level class. Nesting would not compile.")
+        print()
+    if design:
+        # A design problem: LeetCode names the class itself and instantiates it.
+        # The file keeps the title-derived name like every other solution, and
+        # the judge's class is nested inside it under the judge's own name.
+        print(f"Design problem -- the judge instantiates {snippet_class}. Nest it as a static")
+        print(f"class inside {class_name}, and import it in the test:")
+        print(f"  import leetcode.{package}.{class_name}.{snippet_class};")
+        legacy = root / f"leetcode/src/main/java/leetcode/{package}/{snippet_class}.java"
+        if legacy.exists():
+            print(f"NOTE: {legacy.relative_to(root)} EXISTS in the older top-level layout.")
         print()
     print("--- stub ---")
     print(f"package leetcode.{package};")
@@ -249,7 +267,7 @@ def main() -> int:
         print()
     print(f'/** <a href="https://leetcode.com/problems/{slug}/">{number}. {title}</a> */')
     print(f"public class {class_name} {{")
-    for line in lines:
+    for line in nested(snippet_class, lines) if design else lines:
         print(line)
     print("}")
 

@@ -109,7 +109,31 @@ banner comments once the file passes roughly a dozen tests:
 For a design problem (a constructor plus methods), replace steps 1-3 with
 operation sequences: each method alone, then the interleavings that make the
 data structure interesting (eviction on overflow, re-insert of an existing key,
-read of a key just evicted), and make the hygiene step a long mixed sequence.
+read of a key just evicted).
+
+The judge's class is nested inside the title-named class, so the test is named
+after the outer class and imports the nested one. There is no shared `sut`
+field: each test constructs its own instance on its first line, which also keeps
+the stub's constructor exception inside the test method instead of turning it
+into a class-instantiation error.
+
+```java
+import leetcode.p1301_1400.ApplyDiscountEveryNOrders.Cashier;
+
+class ApplyDiscountEveryNOrdersTest {
+  // Step 1: ...
+  @Test
+  void n1SingleUnitOfTheOnlyProductCostsItsPrice() {
+    Cashier cashier = new Cashier(1, 0, new int[] {1}, new int[] {1});
+    assertThat(cashier.getBill(new int[] {1}, new int[] {1})).isCloseTo(1.0, within(TOLERANCE));
+  }
+}
+```
+
+The hygiene step changes with it. Instead of one instance answering many
+inputs, interleave calls on two instances built with different arguments: that
+catches a counter or a table declared `static` inside the nested class, which
+no single-instance sequence can. `ApplyDiscountEveryNOrdersTest` is the exemplar.
 
 ## Assertion idioms by return type
 
@@ -123,6 +147,7 @@ read of a key just evicted), and make the hygiene step a long mixed sequence.
 | `List<List<Integer>>` | `.containsExactlyInAnyOrderElementsOf(List.of(List.of(1, 2), ...))` |
 | in-place mutation with a returned length | mutate, then `assertThat(Arrays.copyOf(chars, length)).containsExactly(...)` |
 | large-input size claims | chain: `.isEqualTo(expected).hasSize(200)` |
+| `double` | `.isCloseTo(0.99, within(TOLERANCE))` with the statement's tolerance as a constant |
 
 Extract a `private static` helper at the bottom of the class for repeated
 large-input construction (`filled(100_000, 0)`), not a `@BeforeEach`.
