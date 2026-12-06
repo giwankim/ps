@@ -32,8 +32,8 @@ python3 .agents/skills/leetcode-red-specs/scripts/problem_meta.py 1431
 Prints the title, slug, difficulty, whether it is premium, the target package
 and paths (per `docs/leetcode-package-layout.md`), LeetCode's Java code snippet,
 and a ready-to-paste stub built from it. Pass `--slug two-sum` when you were
-given a URL or title instead of a number, and `--refresh` if a very recent
-problem is missing from the cached index.
+given a URL or title instead of a number. The number is looked up live through
+LeetCode's GraphQL search, so there is no index cache to refresh.
 
 Take the signature from the snippet rather than inferring it from the examples:
 the return type is often the thing an inference gets wrong (`List<Boolean>` vs

@@ -10,11 +10,11 @@ and file paths per docs/leetcode-package-layout.md, and the Java method
 signature LeetCode hands the solver -- so the stub's signature is copied rather
 than guessed.
 
-Two public endpoints back this, both reachable without a login:
-
-* ``https://leetcode.com/api/problems/all/`` maps every number to its slug.
-  Cached in the temp dir for a week; ``--refresh`` re-fetches.
-* ``https://leetcode.com/graphql`` returns the metadata and ``codeSnippets``.
+One public endpoint backs this, reachable without a login:
+``https://leetcode.com/graphql``. A ``questionList`` search maps the number to
+its slug, and a ``question`` query returns the metadata and ``codeSnippets``.
+The REST index at ``/api/problems/all/`` is deliberately not used: it sits
+behind a Cloudflare bot challenge and answers 403 to a plain HTTP client.
 
 ``content`` (the statement) comes back only for free problems. When
 ``isPaidOnly`` is true it is null, which is exactly the case the signed-in
@@ -29,15 +29,20 @@ import json
 import pathlib
 import re
 import sys
-import tempfile
-import time
 import urllib.request
 
-INDEX_API = "https://leetcode.com/api/problems/all/"
 GRAPHQL_API = "https://leetcode.com/graphql"
-CACHE = pathlib.Path(tempfile.gettempdir()) / "leetcode_problem_index.json"
-CACHE_TTL_SECONDS = 7 * 24 * 60 * 60
 UA = "Mozilla/5.0"
+SEARCH_PAGE_SIZE = 50
+
+SEARCH_QUERY = """
+query search($skip: Int, $limit: Int, $filters: QuestionListFilterInput) {
+  questionList(categorySlug: "", skip: $skip, limit: $limit, filters: $filters) {
+    totalNum
+    data { questionFrontendId titleSlug }
+  }
+}
+"""
 
 QUESTION_QUERY = """
 query question($titleSlug: String!) {
@@ -66,40 +71,45 @@ def repo_root() -> pathlib.Path:
     return pathlib.Path.cwd()
 
 
-def load_index(refresh: bool = False) -> dict[int, str]:
-    """Return {frontend number: slug} for every public problem."""
-    fresh = CACHE.exists() and time.time() - CACHE.stat().st_mtime < CACHE_TTL_SECONDS
-    if fresh and not refresh:
-        payload = json.loads(CACHE.read_text())
-    else:
-        request = urllib.request.Request(INDEX_API, headers={"User-Agent": UA})
-        with urllib.request.urlopen(request, timeout=60) as response:
-            payload = json.load(response)
-        CACHE.write_text(json.dumps(payload))
-    index = {}
-    for pair in payload["stat_status_pairs"]:
-        stat = pair["stat"]
-        # frontend_question_id is the number shown on the site; question_id is
-        # LeetCode's internal row id and diverges for reworked problems.
-        number = stat.get("frontend_question_id") or stat["question_id"]
-        index[int(number)] = stat["question__title_slug"]
-    return index
-
-
-def fetch_question(slug: str) -> dict:
-    body = json.dumps({"query": QUESTION_QUERY, "variables": {"titleSlug": slug}}).encode()
+def graphql(query: str, variables: dict, referer: str) -> dict:
+    body = json.dumps({"query": query, "variables": variables}).encode()
     request = urllib.request.Request(
         GRAPHQL_API,
         data=body,
-        headers={
-            "Content-Type": "application/json",
-            "User-Agent": UA,
-            "Referer": f"https://leetcode.com/problems/{slug}/",
-        },
+        headers={"Content-Type": "application/json", "User-Agent": UA, "Referer": referer},
     )
     with urllib.request.urlopen(request, timeout=60) as response:
-        payload = json.load(response)
-    question = payload.get("data", {}).get("question")
+        return json.load(response).get("data") or {}
+
+
+def resolve_slug(number: int) -> str | None:
+    """Return the slug of the problem shown on the site as ``number``, or None.
+
+    The search matches the keyword against titles as well as numbers ("1" also
+    finds "1-bit and 2-bit Characters"), so page through the hits and keep the
+    one whose frontend id is exactly the number.
+    """
+    skip = 0
+    while True:
+        variables = {
+            "skip": skip,
+            "limit": SEARCH_PAGE_SIZE,
+            "filters": {"searchKeywords": str(number)},
+        }
+        page = graphql(SEARCH_QUERY, variables, "https://leetcode.com/problemset/")
+        listing = page.get("questionList") or {}
+        questions = listing.get("data") or []
+        for question in questions:
+            if question["questionFrontendId"] == str(number):
+                return question["titleSlug"]
+        skip += len(questions)
+        if not questions or skip >= (listing.get("totalNum") or 0):
+            return None
+
+
+def fetch_question(slug: str) -> dict:
+    data = graphql(QUESTION_QUERY, {"titleSlug": slug}, f"https://leetcode.com/problems/{slug}/")
+    question = data.get("question")
     if not question:
         raise SystemExit(f"leetcode.com/graphql returned no question for slug {slug!r}")
     return question
@@ -188,7 +198,6 @@ def main() -> int:
     parser.add_argument("number", nargs="?", type=int, help="LeetCode problem number")
     parser.add_argument("--slug", help="resolve by slug instead of number")
     parser.add_argument("--statement", action="store_true", help="also print the statement as text")
-    parser.add_argument("--refresh", action="store_true", help="re-fetch the problem index")
     args = parser.parse_args()
 
     if not args.number and not args.slug:
@@ -196,12 +205,11 @@ def main() -> int:
 
     slug = args.slug
     if not slug:
-        index = load_index(args.refresh)
-        slug = index.get(args.number)
+        slug = resolve_slug(args.number)
         if not slug:
             raise SystemExit(
-                f"No problem {args.number} in the public index. Re-run with --refresh, "
-                f"or pass --slug if you know it."
+                f"LeetCode's search found no problem numbered {args.number}. "
+                f"Pass --slug if you know it."
             )
 
     question = fetch_question(slug)
