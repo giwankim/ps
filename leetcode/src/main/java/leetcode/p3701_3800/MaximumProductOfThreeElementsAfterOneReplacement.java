@@ -1,7 +1,5 @@
 package leetcode.p3701_3800;
 
-import java.util.Arrays;
-
 /**
  * <a
  * href="https://leetcode.com/problems/maximum-product-of-three-elements-after-one-replacement/">3732.
@@ -9,17 +7,23 @@ import java.util.Arrays;
  */
 public class MaximumProductOfThreeElementsAfterOneReplacement {
   /**
-   * @implNote Time {@code O(n log n)} to sort the absolute values after a linear pass over
-   *     {@code nums}, where {@code n = nums.length}. Auxiliary space is {@code O(log n)} for the
-   *     quicksort stack and {@code O(n)} in the worst case when {@code Arrays.sort} allocates a
-   *     merge buffer.
+   * @implNote Time {@code O(n)} and auxiliary space {@code O(1)}, where {@code n = nums.length}.
+   *     One pass tracks the two largest absolute values at distinct indices, including ties. For
+   *     any pair {@code a, b}, replacing a third element with either {@code 100_000} or
+   *     {@code -100_000} can achieve the maximum product {@code 100_000 * |a| * |b|} for that pair.
    */
   public long maxProduct(int[] nums) {
-    int n = nums.length;
-    for (int i = 0; i < n; i++) {
-      nums[i] = Math.abs(nums[i]);
+    long max1 = 0L;
+    long max2 = 0L;
+    for (int num : nums) {
+      num = Math.abs(num);
+      if (num >= max1) {
+        max2 = max1;
+        max1 = num;
+      } else if (max2 < num && num < max1) {
+        max2 = num;
+      }
     }
-    Arrays.sort(nums);
-    return (long) nums[n - 1] * nums[n - 2] * 100_000L;
+    return max1 * max2 * 100_000L;
   }
 }
