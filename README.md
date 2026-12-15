@@ -283,6 +283,7 @@ Problems solved in C++ live in [cpp/](cpp/) with their own CMake build — see
 - [1846. Maximum Element After Decreasing and Rearranging](https://leetcode.com/problems/maximum-element-after-decreasing-and-rearranging)
 - [1967. Number of Strings that Appear as Substrings in a Word](https://leetcode.com/problems/number-of-strings-that-appear-as-substrings-in-a-word)
 - [1979. Find Greatest Common Divisor of Array](https://leetcode.com/problems/find-greatest-common-divisor-of-array)
+- [1992. Find All Groups of Farmland](https://leetcode.com/problems/find-all-groups-of-farmland)
 - [2029. Stone Game IX](https://leetcode.com/problems/stone-game-ix)
 - [2058. Find the Minimum and Maximum Number of Nodes Between Critical Points](https://leetcode.com/problems/find-the-minimum-and-maximum-number-of-nodes-between-critical-points)
 - [2076. Process Restricted Friend Requests](https://leetcode.com/problems/process-restricted-friend-requests)
