@@ -377,6 +377,7 @@ Problems solved in C++ live in [cpp/](cpp/) with their own CMake build — see
 - [3867. Sum of GCD of Formed Pairs](https://leetcode.com/problems/sum-of-gcd-of-formed-pairs)
 - [3870. Count Commas in Range](https://leetcode.com/problems/count-commas-in-range)
 - [3871. Count Commas in Range II](https://leetcode.com/problems/count-commas-in-range-ii)
+- [3872. Longest Arithmetic Sequence After Changing At Most One Element](https://leetcode.com/problems/longest-arithmetic-sequence-after-changing-at-most-one-element)
 - [3875. Construct Uniform Parity Array I](https://leetcode.com/problems/construct-uniform-parity-array-i)
 - [3876. Construct Uniform Parity Array II](https://leetcode.com/problems/construct-uniform-parity-array-ii)
 - [3882. Minimum XOR Path in a Grid](https://leetcode.com/problems/minimum-xor-path-in-a-grid)
