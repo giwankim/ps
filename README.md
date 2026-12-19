@@ -281,6 +281,7 @@ Problems solved in C++ live in [cpp/](cpp/) with their own CMake build — see
 - [1833. Maximum Ice Cream Bars](https://leetcode.com/problems/maximum-ice-cream-bars)
 - [1844. Replace All Digits with Characters](https://leetcode.com/problems/replace-all-digits-with-characters)
 - [1846. Maximum Element After Decreasing and Rearranging](https://leetcode.com/problems/maximum-element-after-decreasing-and-rearranging)
+- [1961. Check If String Is a Prefix of Array](https://leetcode.com/problems/check-if-string-is-a-prefix-of-array)
 - [1967. Number of Strings that Appear as Substrings in a Word](https://leetcode.com/problems/number-of-strings-that-appear-as-substrings-in-a-word)
 - [1979. Find Greatest Common Divisor of Array](https://leetcode.com/problems/find-greatest-common-divisor-of-array)
 - [1992. Find All Groups of Farmland](https://leetcode.com/problems/find-all-groups-of-farmland)
