@@ -19,6 +19,10 @@ public class CheckIfThereIsValidPath {
     {{0, 1}, {-1, 0}} // 6
   };
 
+  /**
+   * @implNote Time {@code O(m * n)}, auxiliary space {@code O(m * n)}, where {@code m =
+   *     grid.length} and {@code n = grid[0].length}.
+   */
   public boolean hasValidPath(int[][] grid) {
     int m = grid.length;
     int n = grid[0].length;
