@@ -6,21 +6,21 @@ import io.kotest.matchers.shouldBe
 import leetcode.support.ListNode
 
 class PalindromeLinkedListTest :
-    FunSpec({
-        val sut = PalindromeLinkedList()
+  FunSpec({
+    val sut = PalindromeLinkedList()
 
-        context("palindrome linked list") {
-            withTests(
-                nameFn = { (head, expected) -> "head=$head, expected=$expected" },
-                PalindromeLinkedListCase(ListNode.of(1, 2, 2, 1), true),
-                PalindromeLinkedListCase(ListNode.of(1, 2), false),
-            ) { (head, expected) ->
-                sut.isPalindrome(head) shouldBe expected
-            }
-        }
-    })
+    context("palindrome linked list") {
+      withTests(
+        nameFn = { (head, expected) -> "head=$head, expected=$expected" },
+        PalindromeLinkedListCase(ListNode.of(1, 2, 2, 1), true),
+        PalindromeLinkedListCase(ListNode.of(1, 2), false),
+      ) { (head, expected) ->
+        sut.isPalindrome(head) shouldBe expected
+      }
+    }
+  })
 
 private data class PalindromeLinkedListCase(
-    val head: ListNode?,
-    val expected: Boolean,
+  val head: ListNode?,
+  val expected: Boolean,
 )

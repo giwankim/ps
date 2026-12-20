@@ -15,13 +15,13 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 class CoinChangeTest {
-    val sut = CoinChange()
+  val sut = CoinChange()
 
-    // Step 1: the smallest amount. No coins are needed to make 0
-    @Test
-    fun amount0NeedsNoCoins() {
-        assertThat(sut.coinChange(intArrayOf(1), 0)).isZero()
-    }
+  // Step 1: the smallest amount. No coins are needed to make 0
+  @Test
+  fun amount0NeedsNoCoins() {
+    assertThat(sut.coinChange(intArrayOf(1), 0)).isZero()
+  }
 }
 ```
 
@@ -66,7 +66,7 @@ solution that is too slow fails instead of hanging the build:
 @Test
 @Timeout(value = 5, unit = TimeUnit.SECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
 fun maxLengthInputFinishesInTime() {
-    assertThat(sut.f(IntArray(100_000) { it % 7 })).isEqualTo(42)
+  assertThat(sut.f(IntArray(100_000) { it % 7 })).isEqualTo(42)
 }
 ```
 

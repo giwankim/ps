@@ -1,3 +1,3 @@
 plugins {
-    id("ps.kotlin-conventions")
+  id("ps.kotlin-conventions")
 }

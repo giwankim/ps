@@ -6,13 +6,13 @@ import org.openjdk.jmh.annotations.Scope
 
 @State(Scope.Benchmark)
 class Day01Benchmark {
-    private val lines: List<String> = readInput("Day01")
+  private val lines: List<String> = readInput("Day01")
 
-    @Benchmark
-    fun part1Benchmark(): Long = part1(lines)
+  @Benchmark
+  fun part1Benchmark(): Long = part1(lines)
 
-    @Benchmark
-    fun part2Benchmark(): Long = part2(lines)
+  @Benchmark
+  fun part2Benchmark(): Long = part2(lines)
 }
 
 /*

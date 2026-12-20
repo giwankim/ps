@@ -5,24 +5,24 @@ import io.kotest.datatest.withTests
 import io.kotest.matchers.shouldBe
 
 class ValidParenthesesTest :
-    FunSpec({
-        val sut = ValidParentheses()
+  FunSpec({
+    val sut = ValidParentheses()
 
-        context("valid parentheses") {
-            withTests(
-                nameFn = { (s, expected) -> "s=$s, expected=$expected" },
-                ValidParenthesesCase("()", true),
-                ValidParenthesesCase("()[]{}", true),
-                ValidParenthesesCase("(]", false),
-                ValidParenthesesCase("([])", true),
-                ValidParenthesesCase("]", false),
-            ) { (s, expected) ->
-                sut.isValid(s) shouldBe expected
-            }
-        }
-    })
+    context("valid parentheses") {
+      withTests(
+        nameFn = { (s, expected) -> "s=$s, expected=$expected" },
+        ValidParenthesesCase("()", true),
+        ValidParenthesesCase("()[]{}", true),
+        ValidParenthesesCase("(]", false),
+        ValidParenthesesCase("([])", true),
+        ValidParenthesesCase("]", false),
+      ) { (s, expected) ->
+        sut.isValid(s) shouldBe expected
+      }
+    }
+  })
 
 private data class ValidParenthesesCase(
-    val s: String,
-    val expected: Boolean,
+  val s: String,
+  val expected: Boolean,
 )

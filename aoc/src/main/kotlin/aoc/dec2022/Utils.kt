@@ -3,8 +3,8 @@ package aoc.dec2022
 import java.math.BigInteger
 import java.security.MessageDigest
 private fun readResourceText(path: String): String {
-    val resource = object {}.javaClass.getResource(path) ?: error("Resource not found: $path")
-    return resource.readText().trimEnd()
+  val resource = object {}.javaClass.getResource(path) ?: error("Resource not found: $path")
+  return resource.readText().trimEnd()
 }
 
 /**
