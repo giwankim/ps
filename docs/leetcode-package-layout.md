@@ -13,6 +13,20 @@ The test mirrors it exactly: `CoinChangeTest` sits beside `CoinChange` in
 
 Shared node types (`ListNode`, `TreeNode`, `Node`) stay in `leetcode.support`.
 
+## The Kotlin module
+
+`leetcode-kt/` uses the same range packages and the same `leetcode.support`
+package for `ListNode` and `TreeNode`. Package names with an underscore break
+ktlint's `package-name` rule, so `.editorconfig` disables that rule for
+`leetcode-kt/` only. Each class carries the problem link as KDoc:
+
+```kotlin
+/** [322. Coin Change](https://leetcode.com/problems/coin-change/) */
+class CoinChange {
+```
+
+`problem_numbers.tsv` covers the Java module only.
+
 ## Class-level javadoc
 
 Every solution class carries a link to its problem:
