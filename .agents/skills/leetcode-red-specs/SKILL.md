@@ -1,6 +1,6 @@
 ---
 name: leetcode-red-specs
-description: Given a LeetCode problem number (or URL/title), create the solution stub that throws UnsupportedOperationException in the ps repo's leetcode/ module and write its failing TDD spec suite, without implementing anything. Use this whenever someone names a LeetCode problem and asks for tests, "TDD tests", "iterative test cases", "red specs", a stub, or tests "without touching the implementation" — including bare asks like "add tests for 1431", "set up 3612", or "stub leetcode 300 and spec it out". It resolves the number to its package, class name, and exact Java signature, reads the statement from the signed-in Chrome session, and verifies the suite fails on nothing but the stub exception.
+description: Given a LeetCode problem number (or URL/title), create the solution stub that throws UnsupportedOperationException in the ps repo's leetcode/ module and write its failing TDD spec suite, without implementing anything. Use this whenever someone names a LeetCode problem and asks for tests, "TDD tests", "iterative test cases", "red specs", a stub, or tests "without touching the implementation" — including bare asks like "add tests for 1431", "set up 3612", or "stub leetcode 300 and spec it out". It resolves the number to its package, class name, exact Java signature, and statement, and verifies the suite fails on nothing but the stub exception.
 ---
 
 # LeetCode red specs
@@ -8,213 +8,214 @@ description: Given a LeetCode problem number (or URL/title), create the solution
 The deliverable is two files and a verified red test run:
 
 - `leetcode/src/main/java/leetcode/p{range}/{Class}.java` — a stub whose every
-  method throws `UnsupportedOperationException("Not implemented yet")`. `{Class}`
-  comes from the problem title, for design problems too (see *Variations*)
+  method throws `UnsupportedOperationException("Not implemented yet")`
 - `leetcode/src/test/java/leetcode/p{range}/{Class}Test.java` — a comprehensive
   spec suite that currently fails, and fails **only** with that exception
 
-**Do not implement the solution.** Tests that go red on
-`UnsupportedOperationException` are the finished product, not a problem to fix.
-The suite is an executable spec: someone (often the user, as practice) makes it
-green later, and the value is entirely in how precisely the specs pin the
-problem down. If the request seems to want a working solution, ask before
-writing one — "add tests without touching the implementation" means exactly what
-it says.
+**Do not implement the solution.** The suite is an executable spec: someone
+(often the user, as practice) makes it green later, and the value is entirely in
+how precisely the specs pin the problem down. If the request seems to want a
+working solution, ask before writing one.
 
-## Step 1 — Resolve the problem
+The whole job is four commands: resolve, compute the expected values, write the
+test, verify. This file covers an ordinary problem completely, so there is no
+need to open an existing test as a model.
 
-Run commands from the repository root:
+## Step 1 — Resolve the problem and write the stub
+
+From the repository root:
 
 ```bash
-python3 .agents/skills/leetcode-red-specs/scripts/problem_meta.py 1431
+python3 .agents/skills/leetcode-red-specs/scripts/problem_meta.py 1431 --write-stub
 ```
 
-Prints the title, slug, difficulty, whether it is premium, the target package
-and paths (per `docs/leetcode-package-layout.md`), LeetCode's Java code snippet,
-and a ready-to-paste stub built from it. Pass `--slug two-sum` when you were
-given a URL or title instead of a number. The number is looked up live through
-LeetCode's GraphQL search, so there is no index cache to refresh.
+Pass `--slug two-sum` instead of the number when given a URL or title. This
+creates the stub file and prints it, along with the paths, the statement with
+its examples and constraints, and the hints. The signature is LeetCode's own, so
+do not adjust it to what the examples suggest.
 
-Take the signature from the snippet rather than inferring it from the examples:
-the return type is often the thing an inference gets wrong (`List<Boolean>` vs
-`boolean[]`), and a mismatch would only surface much later when the implementer
-pastes their solution into the judge.
-
-If the paths print `(EXISTS)`, stop and look before writing — see *Variations*.
-
-## Step 2 — Read the statement in Chrome
-
-LeetCode problem pages can reject direct HTTP requests, and premium problems
-return a null statement to the public API. Read the statement using the user's
-authenticated Chrome session. Choose the browser tools for the current agent:
-
-**Claude Code:** The Claude-in-Chrome tools may be deferred; discover them in
-one batched call:
-
-```
-ToolSearch: select:mcp__claude-in-chrome__tabs_context_mcp,mcp__claude-in-chrome__tabs_create_mcp,mcp__claude-in-chrome__navigate,mcp__claude-in-chrome__get_page_text,mcp__claude-in-chrome__tabs_close_mcp
-```
-
-Call `tabs_context_mcp` with `createIfEmpty: true` first. When no MCP tab group
-exists yet, that call opens a new window whose group holds a single blank tab
-(`chrome://newtab/`; its title varies with the user's new-tab page) — that tab
-was made for this session, so `navigate` it instead of calling
-`tabs_create_mcp`. Only when the group already holds other tabs, which belong to
-the user or an earlier session, open your own with `tabs_create_mcp`. Either way
-you end up owning exactly one tab: read it with `get_page_text`, then close it
-with `tabs_close_mcp`.
-
-The easy mistake is opening a second tab beside the auto-created blank one and
-closing only the second. The blank tab and its window are then left behind on
-the user's screen after every run. Closing the group's last tab removes the
-group and its window as well, which is the clean end state.
-
-**Codex:** Read the available `chrome:control-chrome` skill and follow its setup
-and browser-selection instructions. Use the Chrome tools documented by that
-skill to open the page and read its text. The Claude Code tool names above do
-not apply to Codex. If the Chrome skill or connection is unavailable, use the
-fallbacks below.
-
-For either agent, obtain fresh tab handles and navigate a tab you own to
-`https://leetcode.com/problems/<slug>/description/`. Confirm the page contains
-the actual statement. When you are done, close every tab this run opened,
-including any tab the browser tooling opened on your behalf, and never a tab
-that was already there. Read out and keep:
+Take from the statement:
 
 - every rule, including the Note sentences — those exist to head off a specific
   wrong reading, and each one deserves its own spec
-- the **verbatim constraints block**: the floor on `n` decides which "smallest
-  input" spec is even legal, and the ceilings decide the stress steps
+- the constraints: the floor on `n` decides which "smallest input" spec is even
+  legal, and the ceilings decide the stress steps
 - every example with its Explanation, which is ground truth for expected values
 
-If Chrome is unavailable, fall back in this order: the script's `--statement`
-flag (free problems only), then the doocs mirror
-`https://raw.githubusercontent.com/doocs/leetcode/main/solution/<hundreds>/<id>.<Title with %20>/README_EN.md`.
-Mirrors occasionally disagree with the real statement, so when you use one, say
-so in your report.
+Some problems need one more step here:
 
-## Step 3 — Write the stub
+- **The statement or the signature is missing** (a premium problem, or the
+  request was refused): read `references/chrome.md`.
+- **The script says "Design problem":** read `references/design-problems.md`.
+- **The path prints `(EXISTS)`:** the script leaves the class alone. See
+  *When the class already exists* below.
 
-Paste the script's stub. It already carries the package, the imports, the
-javadoc problem link the repo requires on every solution class, and the throwing
-body. Two things to check by hand:
+## Step 2 — Compute the expected values
 
-- collection and node imports are inferred, so confirm them against the
-  signature (`TreeNode`/`ListNode`/`Node` come from `leetcode.support`)
-- no `@implNote` complexity javadoc yet — nothing is implemented, so there is no
-  complexity to state. That javadoc gets added along with the real body.
+A wrong expected value is the one defect the red run cannot catch: everything
+fails with the stub exception either way, and the bad number silently misdirects
+the implementer. So plan the whole list of steps first (see *The progression*),
+then settle all of its numbers with one Python script in the scratchpad, never
+in the repo:
 
-## Step 4 — Pin the expected values before writing specs
+- a brute force and the intended algorithm, asserted equal on many small random
+  inputs
+- each wrong approach a Step comment will name, so that "a greedy that commits
+  to the earliest profitable trade answers 10" is a checked number
+- one table over all the planned inputs: the expected value beside what each
+  wrong approach answers. A step whose wrong approaches all answer correctly
+  kills nothing, so change its input here, while that is cheap
 
-Everything in the suite fails identically at this stage, so a wrong expected
-value cannot be caught by running the tests — it silently misdirects the
-implementer instead. Before asserting a value the problem statement does not
-print outright, confirm it in the scratchpad (never in the repo) with two
-independent implementations: a brute force and the intended algorithm, agreed on
-every small case first. Python is fine and usually faster to write.
+Run the brute force only on inputs it can finish. On the constraint-sized ones
+use the intended algorithm, plus a second fast one where the answer is not
+obvious by construction. Values printed in the official examples are ground
+truth, so assert that both implementations reproduce them.
 
-Do the same for the claims the Step comments make about wrong approaches ("a
-greedy that commits to the earliest profitable trade answers 10") — compute the
-wrong answer instead of guessing it.
+## Step 3 — Write the test file
 
-## Step 5 — Write the specs
-
-Read `references/test-suite-style.md` now. It describes the progression these
-suites follow (floor → one rule per step → interactions → official examples →
-constraint bounds with timeouts → hygiene), what a `// Step N:` comment has to
-say to earn its place, the AssertJ idiom for each return type, and the lint
-traps.
-
-Write in batches of roughly five steps and run the filtered command from Step 6
-after each batch. The point is not to see them fail — they all will — but to
-catch a typo or a bad import while the batch is small enough to locate it in.
-
-As a sense of scale, the exemplars run from about ten steps for an Easy problem
-to twenty-plus for a Hard one. Fewer than eight usually means an interaction or a
-constraint bound went unspecified — go back to the statement rather than padding
-with variations of a step you already wrote.
-
-## Step 6 — Verify the run is red for the right reason
-
-```bash
-./gradlew :leetcode:compileJava :leetcode:compileTestJava
-./gradlew :leetcode:test --tests 'leetcode.p1401_1500.KidsWithTheGreatestNumberOfCandiesTest'
-./gradlew :leetcode:spotlessJavaCheck
-```
-
-Always filter with `--tests`. A bare `:leetcode:test` OOMs and then hangs on the
-module's other stubs, which is a wasted ten minutes and tells you nothing.
-
-Success looks like `BUILD FAILED` with every failure reading
-`java.lang.UnsupportedOperationException at {Class}Test.java:NN` and the count
-line accounting for all of them (`23 tests completed, 23 failed`). Anything else
-is a real defect:
-
-- a failure at `:leetcode:compileTestJava` — a typo, a missing import, or a
-  signature that disagrees with the stub
-- an `AssertionFailedError` — impossible against a throwing stub, so it means
-  something in the file is not calling `sut`
-- a test that passes — same story, or an assertion that asserts nothing
-
-When you pipe gradle through `tail`, the shell reports the pipeline's exit
-status, so read the summary lines rather than trusting `$?`.
-
-For `spotlessJavaCheck`, hand-apply the diff to your two files. The worktree
-usually holds other work-in-progress leetcode files, and a module-wide
-`spotlessApply` would sweep them up.
-
-## Step 7 — Report
-
-Say what the suite pins down, not just that it ran: the count, the exception all
-of them fail with, and a short list of the traps the steps encode — the reading
-each official example rules out, the complexity the stress steps enforce, the
-state bug the hygiene step catches. That list is what tells the user whether the
-spec matches the problem they had in mind. Leave the files uncommitted.
-
-## Variations
-
-**The class already exists as a stub.** Leave it alone and write only the tests.
-Confirm the existing signature is what the specs call.
-
-**The class already exists, implemented.** Then this is not a red-spec job: the
-suite should go green. Write it the same way, and report any test that fails —
-that is a real bug found, and worth raising before anything else.
-
-**The class exists with a second stubbed method** (`lengthOfLIS2` beside a
-working `lengthOfLIS`, an alternative approach the user intends to write). Assert
-both in every test, as `LongestIncreasingSubsequenceTest` does.
-
-**A design problem** (constructor plus methods, `Cashier` and friends). The file
-is still named after the problem title, like every other solution, and the class
-the judge instantiates goes inside it as a `public static class` under the
-judge's own name:
+Write it in one go. Step 4 points at the exact line of anything that is wrong.
 
 ```java
-/** <a href="https://leetcode.com/problems/apply-discount-every-n-orders/">1357. ...</a> */
-public class ApplyDiscountEveryNOrders {
-  public static class Cashier {
-    public Cashier(int n, int discount, int[] products, int[] prices) {
-      throw new UnsupportedOperationException("Not implemented yet");
-    }
+package leetcode.p1401_1500;
 
-    public double getBill(int[] product, int[] amount) {
-      throw new UnsupportedOperationException("Not implemented yet");
-    }
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.Test;
+
+class KidsWithTheGreatestNumberOfCandiesTest {
+  KidsWithTheGreatestNumberOfCandies sut = new KidsWithTheGreatestNumberOfCandies();
+
+  // Step 1: ...
+  @Test
+  void descriptiveNameOfTheBehavior() {
+    assertThat(sut.kidsWithCandies(new int[] {1, 2}, 1)).containsExactly(true, true);
   }
 }
 ```
 
-The script prints the stub in this shape, with every member stubbed, along with
-the import line for the test. The test is `ApplyDiscountEveryNOrdersTest` and
-imports the nested class, so its bodies read `new Cashier(...)` as they would on
-the judge. Specs become operation sequences rather than single calls — see the
-reference file.
+Package-private class, one shared `sut` field, JUnit 5 and AssertJ only.
 
-One exception: when the title-derived name and the judge's name are the same
-(`LRU Cache` and `LRUCache`, `Min Stack` and `MinStack`), Java does not allow
-the nesting, so the class stays top-level. The script detects this and says so.
-Older design solutions that sit top-level under the judge's name (`NumArray`,
-`SnapshotArray`) predate this layout; leave them where they are.
+One `@Test` per case, never a `@ParameterizedTest` with a long argument list:
+when a spec goes red, the method name is the diagnosis. When the problem is
+parameterized by a scalar, use the terse `<param><value>` prefix
+(`n1ReturnsSinglePair`, `k3PicksThreeLargest`), which makes the sorted report
+mirror the progression. Otherwise name the behavior, never spelling numbers out
+in words.
 
-**A premium or interactive problem.** No Java snippet comes back from the API;
-read the signature off the page in Chrome along with the statement.
+### The Step comment is the point
+
+Every test carries a `// Step N:` comment that names **the wrong solution this
+case kills**. One that only restates the assertion is dead weight:
+
+```java
+  // Step 3: the mirror of Step 2. Every transaction is optional, so a falling market is worth 0 and
+  //         never a loss. A solution that always trades, or that reports prices[n-1] - prices[0],
+  //         answers -4
+```
+
+The implementer reads these as a list of the traps, in the order they are worth
+thinking about. When the expected value is not obvious from the input, show the
+intermediate state (`altitudes = [0, 1, 3, 6] -> highest is 6`).
+
+Align continuation lines under the text and aim for 100 columns; Step 4 wraps
+the lines that run over. Write prose rather than code in
+them: no trailing semicolons, and "row 1, column 1" rather than `(1, 1)`, which
+trip the commented-out-code rule (S125). Use American spelling.
+
+### The progression
+
+Each step adds a single new idea. Past roughly a dozen tests, group them with
+banner comments:
+
+```java
+  // ===========================================================================================
+  // One transaction or two (Steps 6-9).
+  // ===========================================================================================
+```
+
+1. **The floor.** The smallest input the constraints actually permit. If
+   `2 <= n`, there is no single-element case and writing one is a bug.
+2. **One rule per step.** Walk the statement's rules in order. When a rule is
+   asymmetric (`word1` goes first, `i < j`), write its mirror as the next step;
+   that pair kills the whole family of solutions that confuse the two operands.
+3. **Interactions and tie-breaks.** Ties, duplicates, zeros, empty results, the
+   case the Note sentence exists to disambiguate. This is usually where the
+   problem's real difficulty lives.
+4. **The official examples, verbatim**, named `leetCodeExample1`,
+   `leetCodeExample2`, … Their comment says what reading each one rules out.
+5. **The constraint bounds.** Maximum `n`, extreme values at both ends of the
+   range, and any combination that overflows a careless `int`. Build these with
+   a deterministic generator (`Arrays.setAll`, a `%`-wrapped ramp,
+   `"a".repeat(100)`), never `Random`, in a `private static` helper at the bottom
+   of the class when it repeats. Give each a timeout:
+
+   ```java
+   @Timeout(value = 2, unit = TimeUnit.SECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+   ```
+
+   `SEPARATE_THREAD` matters: the default mode only checks the clock after the
+   method returns, so a genuinely too-slow solution would hang the build. Two
+   seconds is deliberate: a plain O(n^2) loop over 10^5 elements takes only 3 to
+   6 seconds in Java, so a looser limit passes solutions the judge rejects. Raise
+   it only when the intended solution needs it. The banner above this group says
+   which complexity classes the timeouts separate ("10^5 elements: O(n^2) needs
+   ~10^10 operations and takes several seconds; O(n log n) finishes in
+   milliseconds"). When `n` is too small for them to separate any
+   realistic ones, say that instead.
+6. **Hygiene, last.** One `sut` answers several inputs of different sizes, out of
+   order, largest in the middle, which catches state cached on the instance. Do
+   not add an "input is not modified" step: the judge allows mutating inputs.
+
+An Easy problem comes to about ten steps and a Hard one to twenty or more. Fewer
+than eight usually means an interaction or a bound went unspecified; go back to
+the statement rather than padding with variations.
+
+### Assertion idioms by return type
+
+| Return | Idiom |
+| --- | --- |
+| `int` / `long` | `assertThat(sut.f(x)).isEqualTo(6)`; `.isZero()` for 0 |
+| `boolean` | `.isTrue()` / `.isFalse()` |
+| `int[]` / `List<T>`, order matters | `.containsExactly(1, 2, 3)` |
+| result order unspecified | `.containsExactlyInAnyOrder(...)` — and say so in the comment |
+| `List<List<Integer>>` | `.containsExactlyInAnyOrderElementsOf(List.of(List.of(1, 2), ...))` |
+| in-place mutation with a returned length | mutate, then `assertThat(Arrays.copyOf(chars, length)).containsExactly(...)` |
+| `double` | `.isCloseTo(0.99, within(TOLERANCE))` with the statement's tolerance as a constant |
+
+## Step 4 — Verify that it is red for the right reason
+
+```bash
+python3 .agents/skills/leetcode-red-specs/scripts/verify_red.py KidsWithTheGreatestNumberOfCandies
+```
+
+This formats the two files, runs the suite, and checks every failure. It picks
+the right JDK, touches nobody else's files, and works around an unfinished
+solution elsewhere in the module that does not compile. Done looks like this:
+
+```
+RED OK: 23 of 23 tests failed with the stub's UnsupportedOperationException
+```
+
+Anything else is a real defect, listed with its line: a compile error, an
+assertion that ran without calling `sut`, a test that passes, or a comment line
+to fix. Correct it and run the command again. A clean first run needs no second.
+
+If you use Gradle directly for some reason, always filter with `--tests`: a bare
+`:leetcode:test` runs out of memory on the module's other stubs and hangs.
+
+## Step 5 — Report
+
+Say what the suite pins down, not just that it ran: the count, the exception all
+of them fail with, and a short list of the traps the steps encode. That list is
+what tells the user whether the spec matches the problem they had in mind. Leave
+the files uncommitted.
+
+## When the class already exists
+
+- **As a stub:** write only the tests, against the signature it already has.
+- **Implemented:** this is not a red-spec job, since the suite should go green.
+  Write it the same way, verify with `--green`, and report any test that fails:
+  that is a real bug found.
+- **With a second stubbed method** (`lengthOfLIS2` beside a working
+  `lengthOfLIS`, an alternative the user intends to write): assert both in every
+  test, as `LongestIncreasingSubsequenceTest` does.

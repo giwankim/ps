@@ -2,13 +2,13 @@
 """Resolve a LeetCode problem number to everything a stub needs.
 
     python3 .agents/skills/leetcode-red-specs/scripts/problem_meta.py 1431
-    python3 .../problem_meta.py 1431 --statement   # also dump the statement as text
+    python3 .../problem_meta.py 1431 --write-stub   # also create the stub file
     python3 .../problem_meta.py --slug two-sum
 
 Prints the number, title, slug, difficulty, paid-only flag, the target package
-and file paths per docs/leetcode-package-layout.md, and the Java method
-signature LeetCode hands the solver -- so the stub's signature is copied rather
-than guessed.
+and file paths per docs/leetcode-package-layout.md, a stub built from the Java
+signature LeetCode hands the solver -- so the signature is copied rather than
+guessed -- and the statement with its examples, constraints, and hints.
 
 One public endpoint backs this, reachable without a login:
 ``https://leetcode.com/graphql``. A ``questionList`` search maps the number to
@@ -151,6 +151,8 @@ def stub_body(snippet: str) -> tuple[str, list[str]]:
     signatures = re.findall(r"^\s{4}(public [^\n{]*)\{", body.group(2), re.M)
     lines = []
     for signature in signatures:
+        if lines:
+            lines.append("")
         lines.append(f"  {signature.strip()} {{")
         lines.append('    throw new UnsupportedOperationException("Not implemented yet");')
         lines.append("  }")
@@ -163,7 +165,7 @@ def nested(snippet_class: str, lines: list[str]) -> list[str]:
     The test imports the nested class, so its body reads `new Cashier(...)`
     exactly as on the judge.
     """
-    return [f"  public static class {snippet_class} {{", *(f"  {line}" for line in lines), "  }"]
+    return [f"  public static class {snippet_class} {{", *(f"  {line}" if line else "" for line in lines), "  }"]
 
 
 JAVA_UTIL = ["List", "Map", "Set", "Deque", "Queue", "TreeMap", "TreeSet"]
@@ -185,6 +187,8 @@ def imports_for(signatures: list[str]) -> list[str]:
 def to_text(content: str) -> str:
     """Flatten the statement HTML into readable text, keeping example blocks."""
     text = re.sub(r"<sup>(.*?)</sup>", r"^\1", content, flags=re.S)
+    text = re.sub(r"<sub>(.*?)</sub>", r"_\1", text, flags=re.S)
+    text = re.sub(r'<img[^>]*?src="([^"]*)"[^>]*>', r"[image: \1]", text)
     text = re.sub(r"</(p|div|li|pre|ul|ol|h[1-6])>", "\n", text)
     text = re.sub(r"<li>", "- ", text)
     text = re.sub(r"<br\s*/?>", "\n", text)
@@ -197,7 +201,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("number", nargs="?", type=int, help="LeetCode problem number")
     parser.add_argument("--slug", help="resolve by slug instead of number")
-    parser.add_argument("--statement", action="store_true", help="also print the statement as text")
+    parser.add_argument("--write-stub", action="store_true",
+                        help="create the stub file unless the class already exists")
     args = parser.parse_args()
 
     if not args.number and not args.slug:
@@ -236,18 +241,23 @@ def main() -> int:
     print(f"test        {test_path.relative_to(root)}" + ("  (EXISTS)" if test_path.exists() else ""))
     print()
 
+    print_stub(question, package, class_name, main_path, root, args.write_stub)
+    print_statement(question)
+    return 0
+
+
+def print_stub(question: dict, package: str, class_name: str, main_path: pathlib.Path,
+               root: pathlib.Path, write: bool) -> None:
     snippet = java_snippet(question)
     if not snippet:
-        print("No Java code snippet -- read the signature off the page in Chrome.")
-        return 0
+        print("No Java code snippet -- read the signature off the page in Chrome.\n")
+        return
 
     snippet_class, lines = stub_body(snippet)
-    print("--- LeetCode Java snippet ---")
-    print(snippet)
-    print()
     if not lines:
-        print("Could not parse the snippet -- write the stub from it by hand.")
-        return 0
+        print("Could not parse the snippet -- write the stub from it by hand:")
+        print(snippet)
+        return
     design = snippet_class not in ("Solution", class_name)
     if snippet_class == class_name:
         # Java forbids a nested class named like its enclosing class, so when the
@@ -259,39 +269,51 @@ def main() -> int:
         # A design problem: LeetCode names the class itself and instantiates it.
         # The file keeps the title-derived name like every other solution, and
         # the judge's class is nested inside it under the judge's own name.
-        print(f"Design problem -- the judge instantiates {snippet_class}. Nest it as a static")
-        print(f"class inside {class_name}, and import it in the test:")
+        print(f"Design problem -- the judge instantiates {snippet_class}, nested as a static")
+        print(f"class inside {class_name}. Import it in the test:")
         print(f"  import leetcode.{package}.{class_name}.{snippet_class};")
         legacy = root / f"leetcode/src/main/java/leetcode/{package}/{snippet_class}.java"
         if legacy.exists():
             print(f"NOTE: {legacy.relative_to(root)} EXISTS in the older top-level layout.")
         print()
-    print("--- stub ---")
-    print(f"package leetcode.{package};")
-    print()
+
+    stub = [f"package leetcode.{package};", ""]
     imports = imports_for([line for line in lines if line.lstrip().startswith("public")])
     if imports:
-        print("\n".join(imports))
-        print()
-    print(f'/** <a href="https://leetcode.com/problems/{slug}/">{number}. {title}</a> */')
-    print(f"public class {class_name} {{")
-    for line in nested(snippet_class, lines) if design else lines:
-        print(line)
-    print("}")
+        stub += [*imports, ""]
+    slug, number, title = question["titleSlug"], question["questionFrontendId"], question["title"]
+    stub.append(f'/** <a href="https://leetcode.com/problems/{slug}/">{number}. {title}</a> */')
+    stub.append(f"public class {class_name} {{")
+    stub += nested(snippet_class, lines) if design else lines
+    stub.append("}")
 
-    if args.statement:
-        print()
-        print("--- statement ---")
-        content = question.get("content")
-        if content:
-            print(to_text(content))
-        else:
-            print("content is null (premium problem) -- read the page in Chrome instead.")
-        if question.get("hints"):
-            print("\n--- hints ---")
-            for hint in question["hints"]:
-                print(f"- {to_text(hint)}")
-    return 0
+    print("--- stub ---")
+    print("\n".join(stub))
+    print()
+    if not write:
+        return
+    if main_path.exists():
+        print("stub NOT written: the class already exists.")
+    elif class_name[:1].isdigit():
+        print("stub NOT written: a Java class name cannot start with a digit.")
+    else:
+        main_path.parent.mkdir(parents=True, exist_ok=True)
+        main_path.write_text("\n".join(stub) + "\n")
+        print(f"stub written: {main_path.relative_to(root)}")
+    print()
+
+
+def print_statement(question: dict) -> None:
+    print("--- statement ---")
+    content = question.get("content")
+    if not content:
+        print("content is null (premium problem) -- read the page in Chrome instead.")
+        return
+    print(to_text(content))
+    if question.get("hints"):
+        print("\n--- hints ---")
+        for hint in question["hints"]:
+            print(f"- {to_text(hint)}")
 
 
 if __name__ == "__main__":
