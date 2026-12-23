@@ -300,6 +300,7 @@ Problems solved in C++ live in [cpp/](cpp/) with their own CMake build — see
 - [2213. Longest Substring of One Repeating Character](https://leetcode.com/problems/longest-substring-of-one-repeating-character)
 - [2243. Calculate Digit Sum of a String](https://leetcode.com/problems/calculate-digit-sum-of-a-string)
 - [2256. Minimum Average Difference](https://leetcode.com/problems/minimum-average-difference)
+- [2262. Total Appeal of A String](https://leetcode.com/problems/total-appeal-of-a-string)
 - [2265. Count Nodes Equal to Average of Subtree](https://leetcode.com/problems/count-nodes-equal-to-average-of-subtree)
 - [2295. Replace Elements in an Array](https://leetcode.com/problems/replace-elements-in-an-array)
 - [2301. Match Substring After Replacement](https://leetcode.com/problems/match-substring-after-replacement)
