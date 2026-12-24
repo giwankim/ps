@@ -5,16 +5,14 @@ public class BulbSwitcher {
   /**
    * Bulb {@code i} is toggled once per divisor of {@code i}. Divisors pair up as {@code d} and
    * {@code i / d}, so the count is odd, leaving the bulb on, only when {@code i} is a perfect
-   * square. The answer is therefore the number of perfect squares in {@code [1, n]}.
+   * square. The answer is therefore the number of perfect squares in {@code [1, n]}, which is
+   * {@code floor(sqrt(n))}.
    *
-   * @implNote Time {@code O(sqrt(n))} since the loop tries each root until its square exceeds
-   *     {@code n}, auxiliary space {@code O(1)}.
+   * @implNote Time {@code O(1)}, auxiliary space {@code O(1)}. The cast is safe because a
+   *     {@code double} holds every {@code int} exactly and is precise enough that {@link Math#sqrt}
+   *     never rounds a non-square up to the next integer.
    */
   public int bulbSwitch(int n) {
-    int ans = 1;
-    while (ans * ans <= n) {
-      ans++;
-    }
-    return ans - 1;
+    return (int) Math.sqrt(n);
   }
 }
