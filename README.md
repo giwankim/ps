@@ -173,6 +173,7 @@ Problems solved in C++ live in [cpp/](cpp/) with their own CMake build — see
 - [295. Find Median from Data Stream](https://leetcode.com/problems/find-median-from-data-stream)
 - [297. Serialize and Deserialize Binary Tree](https://leetcode.com/problems/serialize-and-deserialize-binary-tree)
 - [300. Longest Increasing Subsequence](https://leetcode.com/problems/longest-increasing-subsequence)
+- [319. Bulb Switcher](https://leetcode.com/problems/bulb-switcher)
 - [322. Coin Change](https://leetcode.com/problems/coin-change)
 - [329. Longest Increasing Path in a Matrix](https://leetcode.com/problems/longest-increasing-path-in-a-matrix)
 - [338. Counting Bits](https://leetcode.com/problems/counting-bits)
