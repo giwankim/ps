@@ -394,6 +394,7 @@ Problems solved in C++ live in [cpp/](cpp/) with their own CMake build — see
 - [3903. Smallest Stable Index I](https://leetcode.com/problems/smallest-stable-index-i)
 - [3904. Smallest Stable Index II](https://leetcode.com/problems/smallest-stable-index-ii)
 - [3963. Create Grid With Exactly One Path](https://leetcode.com/problems/create-grid-with-exactly-one-path)
+- [3964. Minimum Lights to Illuminate a Road](https://leetcode.com/problems/minimum-lights-to-illuminate-a-road)
 
 ## [Grind 75](https://www.techinterviewhandbook.org/grind75/)
 
