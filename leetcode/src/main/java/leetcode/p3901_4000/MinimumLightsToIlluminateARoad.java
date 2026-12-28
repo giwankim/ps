@@ -7,8 +7,9 @@ package leetcode.p3901_4000;
 public class MinimumLightsToIlluminateARoad {
   /**
    * @implNote Time {@code O(n)} since each bulb records only the two ends of its range in the
-   *     difference array, however far it reaches, and the prefix-sum pass and the greedy scan each
-   *     visit every position once. Auxiliary space {@code O(n)} for {@code psum}, where {@code n =
+   *     difference array, however far it reaches, the prefix-sum pass visits every position once,
+   *     and the greedy scan visits each at most once, jumping from a dark position past the three
+   *     that one new bulb lights. Auxiliary space {@code O(n)} for {@code psum}, where {@code n =
    *     lights.length}.
    */
   public int minLights(int[] lights) {
@@ -25,17 +26,14 @@ public class MinimumLightsToIlluminateARoad {
       psum[i] += psum[i - 1];
     }
     int ans = 0;
-    for (int i = 0; i < n; i++) {
+    int i = 0;
+    while (i < n) {
       if (psum[i] > 0) {
-        continue;
+        i++;
+      } else {
+        ans++;
+        i += 3;
       }
-      if (i + 1 < n) {
-        psum[i + 1]++;
-      }
-      if (i + 2 < n) {
-        psum[i + 2]++;
-      }
-      ans++;
     }
     return ans;
   }
