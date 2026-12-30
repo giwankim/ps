@@ -287,6 +287,7 @@ Problems solved in C++ live in [cpp/](cpp/) with their own CMake build — see
 - [1979. Find Greatest Common Divisor of Array](https://leetcode.com/problems/find-greatest-common-divisor-of-array)
 - [1992. Find All Groups of Farmland](https://leetcode.com/problems/find-all-groups-of-farmland)
 - [2029. Stone Game IX](https://leetcode.com/problems/stone-game-ix)
+- [2053. Kth Distinct String in an Array](https://leetcode.com/problems/kth-distinct-string-in-an-array)
 - [2058. Find the Minimum and Maximum Number of Nodes Between Critical Points](https://leetcode.com/problems/find-the-minimum-and-maximum-number-of-nodes-between-critical-points)
 - [2076. Process Restricted Friend Requests](https://leetcode.com/problems/process-restricted-friend-requests)
 - [2088. Count Fertile Pyramids in a Land](https://leetcode.com/problems/count-fertile-pyramids-in-a-land)
