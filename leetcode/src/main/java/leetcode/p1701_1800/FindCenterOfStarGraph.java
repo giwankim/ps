@@ -6,22 +6,13 @@ package leetcode.p1701_1800;
  */
 public class FindCenterOfStarGraph {
   /**
-   * @implNote Time {@code O(n)}: one pass over the edges counts degrees, and one scan over the
-   *     labels finds the only node with more than one edge. Space {@code O(n)} for the {@code deg}
-   *     array, where {@code n = edges.length + 1} is the number of nodes.
+   * @implNote Time {@code O(1)}, space {@code O(1)}: every edge contains the center, so it is the
+   *     one node that the first two edges share.
    */
   public int findCenter(int[][] edges) {
-    int n = edges.length + 1;
-    int[] deg = new int[n + 1];
-    for (int[] edge : edges) {
-      deg[edge[0]]++;
-      deg[edge[1]]++;
+    if (edges[0][0] == edges[1][0] || edges[0][0] == edges[1][1]) {
+      return edges[0][0];
     }
-    for (int i = 1; i <= n; i++) {
-      if (deg[i] > 1) {
-        return i;
-      }
-    }
-    return -1;
+    return edges[0][1];
   }
 }
