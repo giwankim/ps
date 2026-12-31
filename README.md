@@ -278,6 +278,7 @@ Problems solved in C++ live in [cpp/](cpp/) with their own CMake build — see
 - [1732. Find the Highest Altitude](https://leetcode.com/problems/find-the-highest-altitude)
 - [1768. Merge Strings Alternately](https://leetcode.com/problems/merge-strings-alternately)
 - [1774. Closest Dessert Cost](https://leetcode.com/problems/closest-dessert-cost)
+- [1791. Find Center of Star Graph](https://leetcode.com/problems/find-center-of-star-graph)
 - [1807. Evaluate the Bracket Pairs of a String](https://leetcode.com/problems/evaluate-the-bracket-pairs-of-a-string)
 - [1833. Maximum Ice Cream Bars](https://leetcode.com/problems/maximum-ice-cream-bars)
 - [1844. Replace All Digits with Characters](https://leetcode.com/problems/replace-all-digits-with-characters)
